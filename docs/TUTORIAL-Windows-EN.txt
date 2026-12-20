@@ -1,0 +1,137 @@
+﻿RoboCop: Rogue City - Traversal Stutter Fix 2.1 - Windows
+Tutorial (English)
+=====================================================================
+
+---------------------------------------------------------------------
+WHAT IT IS
+---------------------------------------------------------------------
+A DLL (dsound.dll) for RoboCop: Rogue City (Steam, Unreal Engine 5.2) that reduces the hitches while
+moving through the map (invisible loading walls), pop-in and the time of each frame.
+It needs no UE4SS or other program (but works together with them).
+
+---------------------------------------------------------------------
+WHAT IT DOES
+---------------------------------------------------------------------
+- Engine settings applied straight in the game's memory: areas load in small slices, no forced garbage
+  collection after each area, objects destroyed on several threads.
+- Adaptive streaming: area loading uses about 45% of the real frame time and backs off for 1 second right
+  after a hitch.
+- Direct3D 12 video memory: turns on the render target/UAV pool the game ships turned off and enlarges the
+  texture blocks. Textures of new areas are no longer created one by one.
+- Textures: fixed pool sized from the card's VRAM (half of it, 3 to 16 GB), uploads spread over frames,
+  no blurry textures when turning the camera.
+- Less pop-in: objects and foliage switch LOD farther away; with SCSKiller objects show at once
+  (shaders already built); without it they wait for their shader, no compile hitch (automatic).
+- 6 threads decompressing the game's data (the game ships with 4): new areas arrive sooner.
+- Latency: NVIDIA Reflex On + Boost; GameThread, RenderThread and RHIThread above normal priority;
+  Windows timer at 0.5 ms.
+- VRR for any monitor (G-Sync, FreeSync, G-Sync Compatible, HDMI VRR): the DLL reads the refresh rate of
+  the monitor the game is on and caps the frame rate just under it with NVIDIA Reflex's formula (60 Hz = 59,
+  144 Hz = 138, 165 Hz = 157, 240 Hz = 224...). NVIDIA cards use the Reflex limiter (lower latency);
+  AMD/Intel use the engine's. Use V-Sync ON in the GPU control panel and OFF in the game.
+  Monitor without VRR: FpsCap=-1 in [VRR].
+- Frame pacing: a frame ready early waits 1 ms at most (more even frames).
+- Large memory blocks given back to the system on a separate thread.
+- No film grain, no motion blur, no chromatic aberration, 16x anisotropic filtering,
+  screen space reflections (SSR), no depth of field, sharpen 0.5, Lumen tweaks.
+- Guard: every ~2 seconds it checks the settings and puts back at once any the game changes (menus,
+  cutscenes, loading a save).
+- Log with average ms, 1% low, p99 and each hitch (RoboCopStutterFix.log).
+
+Measured on the test PC (RTX 5090, 240 Hz, DLSS): 1% low from 61 ms to about 8.7 ms, with a 7.3 ms
+average, and no hitch for minutes of play after the first minute.
+
+---------------------------------------------------------------------
+SETTINGS (OPTIONAL)
+---------------------------------------------------------------------
+Everything works out of the box. Open RoboCopStutterFix.ini with a text editor while the game is closed.
+- Each section has Enable=1 (on) or Enable=0 (off).
+- [FramePace] Enable=0: the lowest raw frame time, with less even frames.
+- [CVars]: settings applied while the game runs. To turn one off, put ; at the start of its line.
+  Film grain, motion blur and chromatic aberration are off (r.FilmGrain, r.Tonemapper.GrainQuantization,
+  r.MotionBlurQuality, r.MotionBlur.Max, r.SceneColorFringeQuality) and anisotropic filtering is set to 16x
+  (r.MaxAnisotropy=16). To bring one back to the game's default, put ; at the start of its line.
+- [StartupCVars]: settings the engine reads only at start (they go to the game's Engine.ini).
+  If you see graphical glitches, put ; in front of the two lines with RTUAV.
+
+---------------------------------------------------------------------
+WHAT TO EXPECT
+---------------------------------------------------------------------
+- The first minute after loading a save still has a few hitches: the game is building the area.
+- Loading screens and doors that freeze the game for 1 to 2 seconds are the game's own. They show in the
+  log as "blocked".
+
+---------------------------------------------------------------------
+USING IT TOGETHER WITH SCSKILLER (optional)
+---------------------------------------------------------------------
+Both are made to work together, each on its own part, without conflicts:
+- SCSKiller (d3d12.dll): shaders/PSOs ready before they show up, and D3D12 video memory (its "Traversal
+  stutter fix" places small resources in heaps that already exist).
+- This DLL (dsound.dll): the game engine. Area loading, texture streaming, garbage collection, threads,
+  timer, VRR/FPS cap, and Unreal's own texture pools (render targets and large textures, which
+  SCSKiller does not cover).
+How to turn everything on:
+1. In the SCSKiller app, on the RoboCop: Rogue City page, keep "Record while I play" ON. The DLL detects
+   SCSKiller by itself and switches the shader mode (with it: less pop-in; without it: no shader hitches). SCSKiller's
+   "Traversal stutter fix (experimental)" is optional: when it is off, D3D12 memory stays with the
+   Unreal pools that this DLL sets.
+2. Install this DLL as usual. Do not edit scskiller.cfg by hand: SCSKiller signs it and stops working
+   in the game if it changes. This DLL only reads that file.
+3. Start the game and open RoboCopStutterFix.log. You should see the line
+   "scskiller: found (... traversal fix ON ...)". OFF works too (then only this DLL handles traversal).
+---------------------------------------------------------------------
+USING IT TOGETHER WITH ULTRA+ (optional)
+---------------------------------------------------------------------
+Since 2.1 this DLL is compatible with Ultra+ (UE4SS + ~UltraPlus pak). It detects Ultra+ by itself and
+splits the work:
+- Ultra+: image and lighting (Lumen, reflections, denoiser, grain, motion blur, chromatic aberration,
+  DoF, sharpening).
+- This DLL: area loading, streaming, GC, threads, timer, LOD distance (pop-in), VRR and Reflex.
+With Ultra+ installed, the DLL does NOT apply the 13 image settings in [CVars] (grain, motion blur,
+chromatic aberration, DoF, sharpen 0.5, SSR, Lumen temporal). For the same look, set in UltraPlusConfig.ini:
+  ChromaticAberration=off   FilmGrain=off   MotionBlur=0   DepthOfField=off   Sharpness=0.5
+The DLL's "guard" no longer fights Ultra+'s dynamic quality either: if another mod keeps changing the
+same setting, the DLL gives it up and logs "left to it, no longer guarded".
+The log shows "ultra+: found (...)" and "engine: 34 of 34 settings applied".
+To make the DLL apply everything even with Ultra+: in RoboCopStutterFix.ini, [Compat] UltraPlus=0.
+---------------------------------------------------------------------
+IF SOMETHING GOES WRONG
+---------------------------------------------------------------------
+1. Turn one section off at a time in RoboCopStutterFix.ini (Enable=0) and try again.
+2. Send RoboCopStutterFix.log (and RoboCopStutterFix.prev.log) with a description of the problem.
+
+---------------------------------------------------------------------
+BEFORE YOU START
+---------------------------------------------------------------------
+- Close the game.
+- If you already have another mod named dsound.dll in Game\Binaries\Win64, it will be replaced. Back it
+  up first.
+- ReShade (dxgi.dll), UE4SS (dwmapi.dll), SCSKiller (d3d12.dll) and .pak mods keep working with it.
+
+---------------------------------------------------------------------
+INSTALL (Windows)
+---------------------------------------------------------------------
+1. Extract this zip.
+2. Open the game folder: in Steam, right-click the game > Manage > Browse local files.
+   (usually ...\steamapps\common\Robocop Rogue City)
+3. Copy the "Game" folder of the zip into the game folder. When Windows asks, choose merge/replace.
+   The files end up in Game\Binaries\Win64\ (next to RoboCop-Win64-Shipping.exe):
+     dsound.dll
+     RoboCopStutterFix.ini
+4. Start the game as usual.
+5. To check: RoboCopStutterFix.log appears in Game\Binaries\Win64. The lines
+   "init: engine tick hooked" and "engine: 47 of 47 settings applied" (34 of 34 with Ultra+) show that everything is active.
+6. In the game's menu, keep NVIDIA Reflex on (the DLL sets it to On + Boost).
+
+---------------------------------------------------------------------
+UNINSTALL (Windows)
+---------------------------------------------------------------------
+1. Delete from Game\Binaries\Win64:
+   dsound.dll, RoboCopStutterFix.ini, RoboCopStutterFix.log, RoboCopStutterFix.prev.log
+2. Open %LOCALAPPDATA%\RoboCop\Saved\Config\Windows\Engine.ini and delete, in the [SystemSettings]
+   section, the lines the DLL added (the same as the [StartupCVars] section of RoboCopStutterFix.ini).
+   A copy of Engine.ini from before the mod is in Engine.ini.rcfix.bak, in the same folder.
+
+LICENSES
+Uses MinHook (2-clause BSD license, full text in LICENSE-MinHook.txt).
+This mod is not made or endorsed by Nacon or Teyon.
