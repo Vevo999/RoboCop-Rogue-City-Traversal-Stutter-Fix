@@ -5,7 +5,8 @@
 <h1 align="center">RoboCop: Rogue City - Traversal Stutter Fix</h1>
 
 <p align="center">
-  <a href="../../releases/latest"><b>⬇ Download (Windows / Linux)</b></a> ·
+  <a href="https://github.com/Vevo999/RoboCop-Rogue-City-Traversal-Stutter-Fix/raw/main/download/RoboCop-Rogue-City-Traversal-Stutter-Fix-2.1-Windows.zip"><b>⬇ Download Windows</b></a> ·
+  <a href="https://github.com/Vevo999/RoboCop-Rogue-City-Traversal-Stutter-Fix/raw/main/download/RoboCop-Rogue-City-Traversal-Stutter-Fix-2.1-Linux.zip"><b>⬇ Download Linux / Steam Deck</b></a> ·
   <a href="#english">English</a> ·
   <a href="#português-brasil">Português (Brasil)</a>
 </p>
@@ -31,7 +32,7 @@ A small DLL (`dsound.dll`) for **RoboCop: Rogue City** (Steam, Unreal Engine 5.2
 
 ### Install (Windows)
 
-1. Download **`RoboCop Rogue City - Traversal Stutter Fix 2.1 - Windows.zip`** from [Releases](../../releases/latest) and extract it.
+1. Download **[RoboCop-Rogue-City-Traversal-Stutter-Fix-2.1-Windows.zip](https://github.com/Vevo999/RoboCop-Rogue-City-Traversal-Stutter-Fix/raw/main/download/RoboCop-Rogue-City-Traversal-Stutter-Fix-2.1-Windows.zip)** and extract it.
 2. Close the game.
 3. Open the game folder: Steam > right-click the game > **Manage > Browse local files**
    (usually `...\steamapps\common\Robocop Rogue City`).
@@ -47,7 +48,7 @@ A small DLL (`dsound.dll`) for **RoboCop: Rogue City** (Steam, Unreal Engine 5.2
 
 ### Install (Linux / Steam Deck)
 
-1. Download **`RoboCop Rogue City - Traversal Stutter Fix 2.1 - Linux.zip`** and copy the `Game` folder into the game folder, the same as on Windows.
+1. Download **[RoboCop-Rogue-City-Traversal-Stutter-Fix-2.1-Linux.zip](https://github.com/Vevo999/RoboCop-Rogue-City-Traversal-Stutter-Fix/raw/main/download/RoboCop-Rogue-City-Traversal-Stutter-Fix-2.1-Linux.zip)**, extract it and copy the `Game` folder into the game folder, the same as on Windows.
 2. In Steam > right-click the game > **Properties > Launch Options**, put:
    ```
    WINEDLLOVERRIDES="dsound=n,b" %command%
@@ -104,7 +105,7 @@ Uma DLL (`dsound.dll`) para **RoboCop: Rogue City** (Steam, Unreal Engine 5.2) q
 
 ### Instalar (Windows)
 
-1. Baixe **`RoboCop Rogue City - Traversal Stutter Fix 2.1 - Windows.zip`** em [Releases](../../releases/latest) e extraia.
+1. Baixe **[RoboCop-Rogue-City-Traversal-Stutter-Fix-2.1-Windows.zip](https://github.com/Vevo999/RoboCop-Rogue-City-Traversal-Stutter-Fix/raw/main/download/RoboCop-Rogue-City-Traversal-Stutter-Fix-2.1-Windows.zip)** e extraia.
 2. Feche o jogo.
 3. Abra a pasta do jogo: Steam > botão direito no jogo > **Gerenciar > Ver arquivos locais**
    (normalmente `...\steamapps\common\Robocop Rogue City`).
@@ -120,7 +121,7 @@ Uma DLL (`dsound.dll`) para **RoboCop: Rogue City** (Steam, Unreal Engine 5.2) q
 
 ### Instalar (Linux / Steam Deck)
 
-1. Baixe **`RoboCop Rogue City - Traversal Stutter Fix 2.1 - Linux.zip`** e copie a pasta `Game` para a pasta do jogo, igual no Windows.
+1. Baixe **[RoboCop-Rogue-City-Traversal-Stutter-Fix-2.1-Linux.zip](https://github.com/Vevo999/RoboCop-Rogue-City-Traversal-Stutter-Fix/raw/main/download/RoboCop-Rogue-City-Traversal-Stutter-Fix-2.1-Linux.zip)**, extraia e copie a pasta `Game` para a pasta do jogo, igual no Windows.
 2. Na Steam > botão direito no jogo > **Propriedades > Opções de inicialização**, coloque:
    ```
    WINEDLLOVERRIDES="dsound=n,b" %command%
